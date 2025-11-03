@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Happy Birthday, My Love ❤️</title>
+<style>
+  :root{
+    --deep-red:#8b0000;
+    --soft-pink:#f7cad0;
+    --rose:#ff6699;
+    --royal-purple:#4b006e;
+    --gold: #ffd700;
+  }
+
+  /* Basic reset */
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%; font-family:Georgia, serif; background:linear-gradient(180deg,#2b0014 0%, #3a001f 100%); color:#fff; overflow:hidden;}
+
+  /* Scenes */
+  .scene {
+    position:absolute; inset:0;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center; padding:30px;
+    opacity:0; visibility:hidden; transition:opacity .8s ease, transform .8s ease;
+    transform: scale(.98);
+  }
+  .scene.active { opacity:1; visibility:visible; transform: scale(1); }
+
+  /* Headings & text */
+  .title { font-size:clamp(1.6rem,4vw,3.2rem); margin-bottom:12px; letter-spacing:0.5px; }
+  .subtitle { font-size:clamp(1rem,2vw,1.25rem); max-width:900px; margin-bottom:18px; color:rgba(255,255,255,0.95); }
+
+  /* Buttons */
+  .btn { background:linear-gradient(135deg,var(--rose),#a0004c); border:none; padding:12px 22px; border-radius:999px; color:#fff; font-weight:600; cursor:pointer; box-shadow:0 6px 20px rgba(255,102,153,0.2); transition:transform .18s ease; }
+  .btn:hover { transform:translateY(-4px); }
+
+  /* Music button */
+  #music-btn { position:fixed; top:16px; right:16px; z-index:999; border-radius:10px; padding:8px 12px; border:none; background:rgba(255,255,255,0.18); color:#fff; cursor:pointer; }
+
+  /* Stickers container (will be filled by JS) */
+  .stickers { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:5; }
+
+  .sticker {
+    position:absolute; width:80px; height:80px; pointer-events:none;
+    transform-origin:center center;
+    will-change: transform, opacity;
+  }
+
+  /* Different float animations */
+  @keyframes floatUp {
+    from { transform: translateY(10px) rotate(-6deg); }
+    to   { transform: translateY(-20px) rotate(6deg); }
+  }
+  @keyframes floatSide {
+    0% { transform: translateY(0) translateX(0) rotate(-3deg); }
+    50% { transform: translateY(-6px) translateX(8px) rotate(3deg); }
+    100% { transform: translateY(0) translateX(0) rotate(-3deg); }
+  }
+  @keyframes floatSlow {
+    0% { transform: translateY(0) scale(1); }
+    100% { transform: translateY(-30px) scale(1.05); }
+  }
+  @keyframes spinTiny {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(6deg); }
+  }
+
+  .float-up { animation: floatUp 3.5s ease-in-out infinite alternate; }
+  .float-side { animation: floatSide 4.3s ease-in-out infinite; }
+  .float-slow { animation: floatSlow 6s ease-in-out infinite; }
+  .spin-tiny { animation: spinTiny 5s linear infinite; }
+
+  /* Scene backgrounds */
+  #scene1 { background: linear-gradient(135deg,var(--deep-red), #a0004c); }
+  #scene2 { background: var(--soft-pink); color:#500020; }
+  #scene3 { background: #ffe6eb; color:#a0004c; }
+  #scene4 { background: var(--royal-purple); color:var(--gold); }
+  #scene5 { background: linear-gradient(180deg,#fff0f5,#ffdff0); color:#a0004c; }
+
+  /* Gallery grid small */
+  .gallery-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; width:100%; max-width:1100px; margin-top:18px; }
+  .gallery-grid img{ width:100%; border-radius:12px; border:3px solid rgba(160,0,76,0.9); object-fit:cover; display:block; }
+
+  /* Confetti pieces */
+  .confetti {
+    position:absolute; width:12px; height:12px; border-radius:2px;
+    will-change: transform, opacity;
+    z-index:9999;
+  }
+
+  /* Popup overlay */
+  .popup {
+    position:fixed; inset:0; display:flex; align-items:center; justify-content:center; z-index:9998;
+    background: linear-gradient(180deg, rgba(0,0,0,0.55), rgba(0,0,0,0.8));
+  }
+  .popup-card {
+    background: linear-gradient(180deg,#fff0f5,#ffdff0); color:#a0004c; padding:28px; border-radius:18px; text-align:center;
+    box-shadow: 0 10px 50px rgba(0,0,0,0.6); transform:translateY(0);
+    animation: popupIn .9s cubic-bezier(.2,.9,.3,1) forwards;
+    max-width:90%; width:620px;
+  }
+  @keyframes popupIn {
+    0% { transform: scale(.6) translateY(20px); opacity:0; }
+    60% { transform: scale(1.05) translateY(-6px); opacity:1; }
+    100% { transform: scale(1) translateY(0); }
+  }
+
+  /* small utilities */
+  .countdown { margin-top:12px; font-weight:600; background:rgba(255,255,255,0.12); padding:8px 12px; border-radius:999px; display:inline-block; color:#fff; }
+
+  /* responsive tweaks */
+  @media (max-width:600px){
+    .sticker { width:56px; height:56px; }
+    .title{ font-size:1.8rem; }
+    .popup-card{ padding:18px; }
+  }
+
+</style>
+</head>
+<body>
+
+<!-- Music -->
+<button id="music-btn">🎵 Play Music</button>
+<audio id="bg-music" loop>
+  <!-- plaats later: "romantic.mp3" in dezelfde map; gebruik externe als voorkeur -->
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_8fc7f2c07b.mp3?filename=soft-melody-11080.mp3" type="audio/mpeg">
+</audio>
+
+<!-- Popup with confetti burst outward -->
+<div class="popup" id="popup">
+  <div class="popup-card" role="dialog" aria-labelledby="popTitle">
+    <h2 id="popTitle" style="font-size:1.6rem; margin-bottom:10px;">🎉 Verrassing! Vandaag is jouw verjaardag! 🎂</h2>
+    <p style="margin-bottom:16px;">Ik maakte iets speciaals voor jou — klik om te openen 💖</p>
+    <div style="display:flex; gap:12px; justify-content:center; align-items:center;">
+      <button class="btn" onclick="startWithConfetti()">Open Verrassing 🎁</button>
+      <button class="btn" style="background:transparent; border:2px solid rgba(255,255,255,0.12);" onclick="skipPopup()">Bekijk snel</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confetti container -->
+<div id="confetti-layer" style="position:fixed; inset:0; pointer-events:none; z-index:9997;"></div>
+
+<!-- stickers global container -->
+<div class="stickers" id="stickers-root"></div>
+
+<!-- SCENE 1: Hero -->
+<section class="scene" id="scene1">
+  <div style="max-width:900px;">
+    <div class="title"> <span style="color:#fff">Happy Birthday,</span> <span style="color:#ffdfe8">Mijn Liefste ❤️</span></div>
+    <div class="subtitle">Een speciale verrassing — klik hieronder om onze herinneringen te beleven.</div>
+    <div style="margin-top:10px;" class="countdown" id="countdown"></div>
+    <div style="margin-top:16px;">
+      <button class="btn" onclick="goto(2)">💖 Ga naar Onze Verhaal</button>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 2: Story -->
+<section class="scene" id="scene2">
+  <div style="max-width:900px;">
+    <h2 style="color:var(--deep-red); margin-bottom:8px;">Onze Verhaal 🐼</h2>
+    <p style="color: #3b0020; max-width:880px;">
+      <strong>Hoe het begon:</strong> We ontmoetten elkaar in [plaats] en meteen voelde ik dat iets bijzonders begon.<br><br>
+      <strong>Onze Favoriete Momenten:</strong><br>
+      1) [Memory #1] · 2) [Memory #2] · 3) [Memory #3]
+    </p>
+    <div style="margin-top:18px;">
+      <button class="btn" onclick="goto(3)">➡️ Naar Foto's</button>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 3: Gallery -->
+<section class="scene" id="scene3">
+  <div style="width:100%; max-width:1100px;">
+    <h2 style="color:#a0004c;">Onze Wall of Love 💞</h2>
+    <div class="gallery-grid" aria-live="polite">
+      <img src="photo1.jpg" alt="Memory 1" onerror="this.style.visibility='hidden'">
+      <img src="photo2.jpg" alt="Memory 2" onerror="this.style.visibility='hidden'">
+      <img src="photo3.jpg" alt="Memory 3" onerror="this.style.visibility='hidden'">
+      <img src="photo4.jpg" alt="Memory 4" onerror="this.style.visibility='hidden'">
+      <img src="photo5.jpg" alt="Memory 5" onerror="this.style.visibility='hidden'">
+      <img src="photo6.jpg" alt="Memory 6" onerror="this.style.visibility='hidden'">
+    </div>
+    <div style="margin-top:18px;">
+      <button class="btn" onclick="goto(4)">➡️ Naar Forever</button>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 4: Forever -->
+<section class="scene" id="scene4">
+  <div style="max-width:900px;">
+    <h2 style="color:var(--gold);">Forever 💜</h2>
+    <p style="color:rgba(255,230,150,0.95);">
+      Mijn liefste, jij bent mijn thuis. Elk moment met jou is een geschenk — ik kan niet wachten op al onze morgen.
+    </p>
+    <div style="margin-top:18px;">
+      <button class="btn" onclick="goto(5)">💌 Open Mijn Hart</button>
+    </div>
+  </div>
+</section>
+
+<!-- SCENE 5: Love Letter -->
+<section class="scene" id="scene5">
+  <div style="max-width:900px;">
+    <h2 style="color:#a0004c;">Mijn Liefdesbrief aan Jou 💖</h2>
+    <p style="color:#5a0033;">
+      Mijn liefste [Haar Naam],<br><br>
+      Vanaf het moment dat ik je zag is mijn wereld zoveel mooier. Jij bent mijn vreugde, mijn rust en mijn avontuur.<br><br>
+      Dankjewel dat je bestaat. Ik hou van je — voor altijd.<br><br>
+      <strong>[Jouw Naam] ❤️</strong>
+    </p>
+    <div style="margin-top:18px;">
+      <button class="btn" onclick="goto(1)">🔁 Terug naar Begin</button>
+    </div>
+  </div>
+</section>
+
+<script>
+/* ---------- Configuration ---------- */
+
+/* A set of ready-made animated GIF URLs (Option A).
+   I picked a mix of cute GIFs from GIPHY / public CDNs.
+   You can replace any URL with another GIF url later. */
+const stickerURLs = [
+  // pandas / animals / kawaii
+  "https://media.giphy.com/media/MDJ9IbxxvDUQM/giphy.gif",
+  "https://media.giphy.com/media/11sBLVxNs7v6WA/giphy.gif",
+  "https://media.giphy.com/media/3oEjI6SIIHBdRxXI40/giphy.gif",
+  // hearts / sparkles
+  "https://media.giphy.com/media/U8kF7Vb9pQ6YQ/giphy.gif",
+  "https://media.giphy.com/media/3o7aD2saalBwwftBIY/giphy.gif",
+  "https://media.giphy.com/media/l0MYC0LajbaPoEADu/giphy.gif",
+  // cupcakes / cake / balloons
+  "https://media.giphy.com/media/xT9IgG50Fb7Mi0prBC/giphy.gif",
+  "https://media.giphy.com/media/5xtDarqCp0v1yQ0x7sI/giphy.gif",
+  "https://media.giphy.com/media/3o6Zt6ML6BklcajjsA/giphy.gif",
+  // stars / sparkles
+  "https://media.giphy.com/media/3o6ZsW2W1CeeKQyG1S/giphy.gif",
+  "https://media.giphy.com/media/l2Sq0wKBw2p0rZlBi/giphy.gif",
+  // cute animals
+  "https://media.giphy.com/media/26tPplGWjN0xLybiU/giphy.gif",
+  "https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif",
+  // extra decorative
+  "https://media.giphy.com/media/3o7qE1YN7aBOFPRw8E/giphy.gif",
+];
+
+/* Scenes and how many stickers to spawn per scene */
+const stickersPerScene = 12;
+
+/* Confetti colors */
+const confettiColors = ["#ffd700","#ff6699","#ffb3c6","#a0004c","#9b5de5","#ffd1dc","#fff38a"];
+
+/* Countdown date: November 7 of current or next year if passed */
+function getTargetDate() {
+  const now = new Date();
+  let year = now.getFullYear();
+  const target = new Date(`November 7, ${year} 00:00:00`);
+  if (target - now <= 0) target.setFullYear(year + 1);
+  return target;
+}
+
+/* ---------- Scene navigation ---------- */
+
+let current = 1;
+const totalScenes = 5;
+function showScene(n){
+  for(let i=1;i<=totalScenes;i++){
+    document.getElementById("scene"+i).classList.remove("active");
+  }
+  document.getElementById("scene"+n).classList.add("active");
+  current = n;
+  // optionally re-seed stickers for variety
+  populateStickersForScene(n);
+}
+function goto(n){ showScene(n); }
+
+/* ---------- Stickers logic ---------- */
+
+const stickersRoot = document.getElementById("stickers-root");
+
+/* create a sticker element with random pos/anim */
+function createSticker(url){
+  const el = document.createElement("img");
+  el.src = url;
+  el.className = "sticker";
+  // random size between 48 and 110
+  const size = 48 + Math.floor(Math.random()*62);
+  el.style.width = size + "px";
+  el.style.height = "auto";
+  // random position (avoid extremes)
+  const left = Math.random() * 92 + 2; // %
+  const top = Math.random() * 86 + 4; // %
+  el.style.left = left + "vw";
+  el.style.top = top + "vh";
+  // random animation class
+  const anims = ["float-up","float-side","float-slow","spin-tiny"];
+  el.classList.add(anims[Math.floor(Math.random()*anims.length)]);
+  // random opacity
+  el.style.opacity = 0.85 - Math.random()*0.25;
+  // gentle random delay
+  el.style.animationDelay = (Math.random()*1.6) + "s";
+  // z-index slight variation
+  el.style.zIndex = 5 + Math.floor(Math.random()*6);
+  return el;
+}
+
+/* clear and spawn new stickers for a scene */
+function populateStickersForScene(sceneNum){
+  // remove existing scene stickers (we keep the container but wipe children)
+  stickersRoot.innerHTML = "";
+  // pick a random selection of URLs (allow repeats)
+  for(let i=0;i<stickersPerScene;i++){
+    const url = stickerURLs[Math.floor(Math.random()*stickerURLs.length)];
+    const s = createSticker(url);
+    // add small hover pop (pointer-events none so these are decorative)
+    stickersRoot.appendChild(s);
+  }
+}
+
+/* ---------- Confetti Burst Outward ---------- */
+
+function confettiBurst(x = window.innerWidth/2, y = window.innerHeight/2, count = 48) {
+  const layer = document.getElementById("confetti-layer");
+  for(let i=0;i<count;i++){
+    const piece = document.createElement("div");
+    piece.className = "confetti";
+    piece.style.background = confettiColors[Math.floor(Math.random()*confettiColors.length)];
+    piece.style.left = (x - 6) + "px";
+    piece.style.top = (y - 6) + "px";
+    piece.style.opacity = 1;
+    // random rotation
+    piece.style.transform = `translate3d(0,0,0) rotate(${Math.random()*360}deg)`;
+    layer.appendChild(piece);
+    // animate outward using JS + random velocity
+    const angle = Math.random()*Math.PI*2;
+    const speed = 120 + Math.random()*420; // px total travel
+    const vx = Math.cos(angle)*speed;
+    const vy = Math.sin(angle)*speed;
+    const duration = 800 + Math.random()*800;
+    const start = performance.now();
+    (function animate(now){
+      const t = (now - start) / duration;
+      if(t >= 1){
+        piece.style.opacity = 0;
+        setTimeout(()=> piece.remove(), 300);
+        return;
+      }
+      // ease out
+      const ease = 1 - Math.pow(1 - t, 3);
+      piece.style.left = (x + vx * ease) + "px";
+      piece.style.top = (y + vy * ease + (0.5 * 600 * t * t / (duration/1000))) + "px"; // slight gravity-ish
+      piece.style.opacity = 1 - ease;
+      piece.style.transform = `rotate(${(360 * ease) + (Math.random()*180)}deg)`;
+      requestAnimationFrame(animate);
+    })(performance.now());
+  }
+}
+
+/* ---------- Popup start behavior ---------- */
+
+function startWithConfetti(){
+  // pop confetti outward from center
+  const centerX = window.innerWidth/2;
+  const centerY = window.innerHeight/2;
+  confettiBurst(centerX, centerY, 80);
+  // hide popup after short delay and show first scene
+  const popup = document.getElementById("popup");
+  setTimeout(()=> {
+    popup.style.display = "none";
+    showScene(1);
+    populateStickersForScene(1);
+  }, 700);
+}
+function skipPopup(){
+  document.getElementById("popup").style.display = "none";
+  showScene(1);
+  populateStickersForScene(1);
+}
+
+/* ---------- Music toggle ---------- */
+const musicBtn = document.getElementById("music-btn");
+const music = document.getElementById("bg-music");
+let playing = false;
+musicBtn.addEventListener("click", ()=>{
+  if(!playing){
+    music.play().catch(()=>{/* autoplay might be blocked until user gesture */});
+    musicBtn.textContent = "⏸ Pauzeer muziek";
+  } else {
+    music.pause();
+    musicBtn.textContent = "🎵 Speel muziek";
+  }
+  playing = !playing;
+});
+
+/* ---------- Countdown ---------- */
+function initCountdown(){
+  const el = document.getElementById("countdown");
+  const target = getTargetDate();
+  function tick(){
+    const now = new Date();
+    const diff = target - now;
+    if(diff <= 0){
+      el.textContent = "🎉 Het is vandaag haar verjaardag! 🎂";
+      return;
+    }
+    const days = Math.floor(diff / (1000*60*60*24));
+    const hours = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+    const mins = Math.floor((diff % (1000*60*60)) / (1000*60));
+    const secs = Math.floor((diff % (1000*60)) / 1000);
+    el.textContent = `Countdown: ${days}d ${hours}u ${mins}m ${secs}s`;
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+/* ---------- Initial setup ---------- */
+
+window.addEventListener("load", ()=>{
+  // don't auto-show scene1 until popup handled
+  // pre-warm a few stickers for popup background
+  populateStickersForScene(1);
+
+  // small gentle confetti floating behind popup for more magic
+  // spawn tiny float confetti pieces (low count)
+  setTimeout(()=> confettiBurst(window.innerWidth/2, window.innerHeight/2, 22), 300);
+
+  initCountdown();
+
+  // ensure clicking outside popup also opens if user taps background
+  document.getElementById("popup").addEventListener("click", (e)=>{
+    if(e.target === document.getElementById("popup")){
+      startWithConfetti();
+    }
+  });
+
+  // accessibility: allow left/right arrow to navigate
+  window.addEventListener("keydown",(e)=>{
+    if(document.getElementById("popup").style.display !== "none") return;
+    if(e.key === "ArrowRight") goto(Math.min(totalScenes, current+1));
+    if(e.key === "ArrowLeft") goto(Math.max(1, current-1));
+  });
+});
+
+/* Make sure stickers refresh a bit when scene changes (adds variety) */
+function populateStickersForScene(sceneNum){
+  // Clear + fill
+  stickersRoot.innerHTML = "";
+  const picks = stickersPerScene;
+  for(let i=0;i<picks;i++){
+    // slightly bias by scene: variety
+    const url = stickerURLs[Math.floor(Math.random()*stickerURLs.length)];
+    const s = createSticker(url);
+    // small scene-based tint effect (CSS filter) for color harmony
+    if(sceneNum === 2) s.style.filter = "saturate(1.1) contrast(0.95)";
+    if(sceneNum === 4) s.style.filter = "brightness(1.05) drop-shadow(0 6px 12px rgba(0,0,0,0.25))";
+    stickersRoot.appendChild(s);
+  }
+}
+
+</script>
+
+<!-- Small note to user -->
+<!--
+  - Vervang photo1.jpg ... photo6.jpg door jouw foto's in dezelfde map.
+  - Optioneel: vervang de bg-music <source> met je eigen romantic.mp3 (houd < 5MB voor snelle laadtijd).
+  - Host: Netlify Drop of GitHub Pages (drag & drop folder of push repo).
+-->
+
+</body>
+</html>

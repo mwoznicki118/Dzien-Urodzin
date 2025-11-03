@@ -1,0 +1,342 @@
+/* ----------------------------------- */
+/* GLOBALNE I TYPOGRAFIA */
+/* ----------------------------------- */
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #fce4ec; /* Jasny róż */
+    color: #4a148c; /* Ciemny fiolet dla głównego tekstu */
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px;
+    background-color: #fff; /* Białe tło dla głównej zawartości */
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+h1, h2, h3 {
+    margin: 0;
+    font-weight: 700;
+}
+
+.fancy-text {
+    font-family: 'Pacifico', cursive; 
+    font-size: 3.5em;
+    color: #e91e63; /* Żywy róż */
+    margin-bottom: 5px;
+}
+
+.subtitle {
+    font-size: 1.4em;
+    font-weight: 400;
+    color: #880e4f;
+    margin-bottom: 30px;
+}
+
+.section {
+    padding: 30px 0;
+    margin-bottom: 20px;
+    border-bottom: 1px solid #ff80ab;
+}
+
+.section:last-child {
+    border-bottom: none;
+}
+
+
+/* ----------------------------------- */
+/* EKRAN LOGOWANIA */
+/* ----------------------------------- */
+.screen {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    transition: opacity 0.5s ease;
+}
+
+.hidden {
+    display: none !important;
+    opacity: 0;
+}
+
+#login-screen {
+    background: linear-gradient(135deg, #ffc1e3 0%, #ff80ab 100%);
+}
+
+.login-box {
+    background-color: #fff;
+    padding: 40px 30px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    max-width: 400px;
+    width: 100%;
+}
+
+.icon-gift {
+    font-size: 4em;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.login-box h1 {
+    color: #d81b60;
+    font-size: 2em;
+    margin-bottom: 20px;
+}
+
+#birthday-input {
+    width: calc(100% - 20px);
+    padding: 10px;
+    margin: 15px 0;
+    border: 2px solid #ff80ab;
+    border-radius: 8px;
+    font-size: 1em;
+    text-align: center;
+}
+
+#unlock-btn {
+    background-color: #e91e63;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: background-color 0.3s;
+    width: 100%;
+}
+
+#unlock-btn:hover {
+    background-color: #d81b60;
+}
+
+.error-text {
+    color: #ff0000;
+    margin-top: 10px;
+    font-weight: bold;
+}
+
+/* ----------------------------------- */
+/* GŁÓWNA TREŚĆ */
+/* ----------------------------------- */
+
+/* Sekcja Love Story */
+.love-story-section h3 {
+    color: #e91e63;
+    margin-bottom: 20px;
+}
+
+.love-phases {
+    display: flex;
+    justify-content: space-around;
+    gap: 20px;
+}
+
+.phase {
+    flex: 1;
+    padding: 15px;
+    border: 1px solid #ff80ab;
+    border-radius: 10px;
+    background-color: #fff9fb;
+}
+
+.phase h4 {
+    color: #880e4f;
+    margin-bottom: 10px;
+    font-size: 1.1em;
+}
+
+
+/* Sekcja Tortu */
+.cake-image {
+    width: 100%;
+    max-width: 250px;
+    height: auto;
+    margin: 15px 0;
+}
+
+.btn-wish {
+    background-color: #ff80ab;
+    color: white;
+    padding: 8px 15px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: background-color 0.3s;
+}
+
+.btn-wish:hover {
+    background-color: #e91e63;
+}
+
+
+/* Licznik Czasu (Love Counter) */
+.countdown-timer {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 25px;
+    padding: 15px 0;
+}
+
+.timer-box {
+    padding: 15px;
+    border-radius: 10px;
+    background-color: #f8bbd0;
+    color: #4a148c;
+    min-width: 70px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.timer-box span {
+    display: block;
+    font-size: 2.2em;
+    font-weight: bold;
+    line-height: 1;
+}
+
+.timer-box label {
+    display: block;
+    font-size: 0.7em;
+    margin-top: 5px;
+    text-transform: uppercase;
+}
+
+/* Galeria Wspomnień */
+.memories-section h3 {
+    margin-bottom: 20px;
+}
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); 
+    gap: 10px;
+}
+
+.photo-grid img {
+    width: 100%;
+    height: 120px; 
+    object-fit: cover; 
+    border-radius: 8px;
+    transition: transform 0.2s;
+    cursor: pointer;
+}
+
+.photo-grid img:hover {
+    transform: scale(1.05);
+}
+
+/* Sekcja Listu Miłosnego */
+.love-letter-card {
+    background-color: #f8bbd0;
+    padding: 20px;
+    border-radius: 15px;
+    max-width: 400px;
+    margin: 20px auto;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.icon-heart {
+    font-size: 3em;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.btn-open-letter {
+    background-color: #e91e63;
+    color: white;
+    padding: 10px 25px;
+    border: none;
+    border-radius: 25px;
+    font-size: 1em;
+    cursor: pointer;
+    margin-top: 15px;
+    transition: background-color 0.3s;
+}
+
+.btn-open-letter:hover {
+    background-color: #d81b60;
+}
+
+
+/* POPUP - List */
+.popup-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.7);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.popup-overlay.visible {
+    display: flex;
+}
+
+.popup-content {
+    background-color: #fff;
+    padding: 30px;
+    border-radius: 15px;
+    max-width: 600px;
+    width: 90%;
+    position: relative;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    text-align: left;
+    color: #4a148c;
+}
+
+.popup-content h3 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.popup-content p {
+    margin-bottom: 15px;
+}
+
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 1.5em;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: #e91e63;
+}
+
+/* Responsywność */
+@media (max-width: 768px) {
+    .love-phases {
+        flex-direction: column;
+    }
+    .fancy-text {
+        font-size: 2.8em;
+    }
+    .countdown-timer {
+        gap: 10px;
+    }
+    .timer-box {
+        min-width: 60px;
+        padding: 10px 5px;
+    }
+    .timer-box span {
+        font-size: 1.8em;
+    }
+    .photo-grid {
+        grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+    }
+}
